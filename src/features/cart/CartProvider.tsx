@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import type { Product } from '@/shared/types/api'
 import { CartContext, type CartContextValue, type CartItem } from './cartContext'
 
-const STORAGE_KEY = 'raunq.cart'
+const STORAGE_KEY = 'justavora.cart'
 
 const load = (): CartItem[] => {
   try {

@@ -5,7 +5,7 @@ export function RootLayout() {
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="brand">Raunq</Link>
+        <Link to="/" className="brand">Justavora</Link>
         <nav>
           <CartLink />
         </nav>
