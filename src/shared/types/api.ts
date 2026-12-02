@@ -21,6 +21,10 @@ export interface Product {
   price: number
   stockQuantity: number
   imageUrl: string | null
+  /** Every picture in display order (the first one is also `imageUrl`). */
+  imageUrls: string[]
   isActive: boolean
+  isSoldOut: boolean
+  isTopSelling: boolean
   category: Category
 }

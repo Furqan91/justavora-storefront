@@ -8,12 +8,16 @@ export interface CartItem {
   price: number
   imageUrl: string | null
   quantity: number
+  /** Units available when the item was added; used to stop customers ordering more than we have. */
+  stock?: number
 }
 
 export interface CartContextValue {
   items: CartItem[]
   count: number
   subtotal: number
+  shipping: number
+  total: number
   addItem: (product: Product, quantity?: number) => void
   updateQuantity: (productId: string, quantity: number) => void
   removeItem: (productId: string) => void

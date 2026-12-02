@@ -1,18 +1,28 @@
-import { Link, Outlet } from 'react-router'
-import { CartLink } from '@/features/cart'
+import { useCallback, useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router'
+import { Footer } from './layout/Footer'
+import { Header } from './layout/Header'
+import { MobileMenu } from './layout/MobileMenu'
 
 export function RootLayout() {
+  const { pathname } = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  // New page: scroll to top. (Menu links close the menu themselves.)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <>
-      <header className="topbar">
-        <Link to="/" className="brand">Justavora</Link>
-        <nav>
-          <CartLink />
-        </nav>
-      </header>
-      <main className="container">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <Header onOpenMenu={() => setMenuOpen(true)} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} />
+      <main id="main">
         <Outlet />
       </main>
+      <Footer />
     </>
   )
 }

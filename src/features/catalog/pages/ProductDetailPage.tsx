@@ -1,30 +1,81 @@
-import { useParams } from 'react-router'
+import { useRef, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { useCart } from '@/features/cart'
+import { ApiError } from '@/shared/api/httpClient'
+import { Icon } from '@/shared/components/Icon'
 import { QueryState } from '@/shared/components/QueryState'
 import { formatPrice } from '@/shared/lib/format'
-import { useCart } from '@/features/cart'
+import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
+import type { Product } from '@/shared/types/api'
 import { useProduct } from '../api/catalogApi'
+import { ProductBuyBox } from '../components/ProductBuyBox'
+import { ProductGallery } from '../components/ProductGallery'
+import { ProductTabs, type TabId } from '../components/ProductTabs'
+import { RelatedCarousel } from '../components/RelatedCarousel'
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams()
   const { data: product, isLoading, error } = useProduct(slug)
-  const { addItem } = useCart()
+
+  if (error instanceof ApiError && error.status === 404) {
+    return (
+      <div className="container">
+        <div className="empty">
+          <div className="art"><Icon name="search" size={30} /></div>
+          <h1 className="h2">Product not found</h1>
+          <p className="muted">It may have been removed or is no longer available.</p>
+          <Link to="/shop" className="btn btn-primary">Back to products</Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <QueryState isLoading={isLoading} error={error}>
-      {product && (
-        <article className="detail">
-          {product.imageUrl && <img src={product.imageUrl} alt={product.name} />}
-          <div>
-            <p className="muted">{product.category.name}</p>
-            <h1>{product.name}</h1>
-            <p className="price">{formatPrice(product.price)}</p>
-            <p>{product.description}</p>
-            <button disabled={product.stockQuantity === 0} onClick={() => addItem(product)}>
-              {product.stockQuantity === 0 ? 'Out of stock' : 'Add to cart'}
-            </button>
-          </div>
-        </article>
-      )}
-    </QueryState>
+    <div className="container pdp-wrap" style={{ paddingBottom: 24 }}>
+      <QueryState isLoading={isLoading} error={error}>
+        {product && <ProductView key={product.id} product={product} />}
+      </QueryState>
+    </div>
+  )
+}
+
+function ProductView({ product }: { product: Product }) {
+  useDocumentTitle(product.name)
+  const { addItem } = useCart()
+  const [tab, setTab] = useState<TabId>('description')
+  const [added, setAdded] = useState(false)
+  const tabsRef = useRef<HTMLDivElement>(null)
+
+  const askQuestion = () => {
+    setTab('questions')
+    tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const quickAdd = () => {
+    addItem(product)
+    setAdded(true)
+    window.setTimeout(() => setAdded(false), 1800)
+  }
+
+  return (
+    <>
+      <div className="pdp pdp-top">
+        <ProductGallery product={product} />
+        <ProductBuyBox product={product} onAsk={askQuestion} />
+      </div>
+
+      <div ref={tabsRef} style={{ scrollMarginTop: 'calc(var(--header-h) + 16px)' }}>
+        <ProductTabs product={product} tab={tab} onTab={setTab} />
+      </div>
+
+      <RelatedCarousel product={product} />
+
+      <div className="pdp-sticky-bar" role="region" aria-label="Quick purchase">
+        <span className="price">{formatPrice(product.price)}</span>
+        <button className="btn btn-primary" disabled={product.isSoldOut} onClick={quickAdd}>
+          {product.isSoldOut ? 'Sold out' : added ? 'Added ✓' : 'Add to cart'}
+        </button>
+      </div>
+    </>
   )
 }

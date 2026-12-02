@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { http } from '@/shared/api/httpClient'
+import { ApiError, http } from '@/shared/api/httpClient'
 import type { Category, PagedResult, Product } from '@/shared/types/api'
 
 export interface ProductQuery {
@@ -7,6 +7,12 @@ export interface ProductQuery {
   pageSize?: number
   category?: string
   search?: string
+  /** newest (default), price-asc, price-desc or name. Sold-out products always come last. */
+  sort?: string
+  minPrice?: number | string
+  maxPrice?: number | string
+  /** Only products the store owner marked as top selling. */
+  topSelling?: boolean
 }
 
 export const catalogKeys = {
@@ -18,14 +24,16 @@ export const catalogKeys = {
 
 const toQueryString = (q: ProductQuery) => {
   const params = new URLSearchParams()
-  Object.entries(q).forEach(([k, v]) => v !== undefined && v !== '' && params.set(k, String(v)))
+  Object.entries(q).forEach(([k, v]) => v !== undefined && v !== '' && v !== false && params.set(k, String(v)))
   return params.toString()
 }
 
-export const useProducts = (q: ProductQuery) =>
+export const useProducts = (q: ProductQuery, options?: { enabled?: boolean }) =>
   useQuery({
     queryKey: catalogKeys.products(q),
     queryFn: () => http.get<PagedResult<Product>>(`/api/products?${toQueryString(q)}`),
+    enabled: options?.enabled ?? true,
+    placeholderData: (previous) => previous,
   })
 
 export const useProduct = (slug: string) =>
@@ -33,10 +41,13 @@ export const useProduct = (slug: string) =>
     queryKey: catalogKeys.product(slug),
     queryFn: () => http.get<Product>(`/api/products/${encodeURIComponent(slug)}`),
     enabled: !!slug,
+    // A missing product (404) won't appear on retry; other errors get one retry.
+    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 1,
   })
 
 export const useCategories = () =>
   useQuery({
     queryKey: catalogKeys.categories(),
     queryFn: () => http.get<Category[]>('/api/categories'),
+    staleTime: 5 * 60_000,
   })
