@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useCart } from '@/features/cart'
+import { useDisplay } from '@/features/display'
 import { ApiError } from '@/shared/api/httpClient'
 import { Icon } from '@/shared/components/Icon'
 import { QueryState } from '@/shared/components/QueryState'
@@ -42,6 +43,7 @@ export function ProductDetailPage() {
 function ProductView({ product }: { product: Product }) {
   useDocumentTitle(product.name)
   const { addItem } = useCart()
+  const { show } = useDisplay()
   const [tab, setTab] = useState<TabId>('description')
   const [added, setAdded] = useState(false)
   const tabsRef = useRef<HTMLDivElement>(null)
@@ -70,12 +72,12 @@ function ProductView({ product }: { product: Product }) {
 
       <RelatedCarousel product={product} />
 
-      <div className="pdp-sticky-bar" role="region" aria-label="Quick purchase">
+      {show('pdp.stickyBar', product) && <div className="pdp-sticky-bar" role="region" aria-label="Quick purchase">
         <span className="price">{formatPrice(product.price)}</span>
         <button className="btn btn-primary" disabled={product.isSoldOut} onClick={quickAdd}>
           {product.isSoldOut ? 'Sold out' : added ? 'Added ✓' : 'Add to cart'}
         </button>
-      </div>
+      </div>}
     </>
   )
 }

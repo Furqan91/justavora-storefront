@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { DisplayProvider } from '@/features/display'
 import { Footer } from './layout/Footer'
 import { Header } from './layout/Header'
 import { MobileMenu } from './layout/MobileMenu'
@@ -20,7 +21,9 @@ export function RootLayout() {
       <Header onOpenMenu={() => setMenuOpen(true)} />
       <MobileMenu open={menuOpen} onClose={closeMenu} />
       <main id="main">
-        <Outlet />
+        <DisplayProvider>
+          <Outlet />
+        </DisplayProvider>
       </main>
       <Footer />
     </>

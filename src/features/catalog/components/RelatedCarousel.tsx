@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useDisplay } from '@/features/display'
 import { Icon } from '@/shared/components/Icon'
 import { ProductGridSkeleton } from '@/shared/components/Skeletons'
 import type { Product } from '@/shared/types/api'
@@ -9,6 +10,7 @@ import { ProductCard } from './ProductCard'
 export function RelatedCarousel({ product }: { product: Product }) {
   const { data, isLoading } = useProducts({ pageSize: 12 })
   const track = useRef<HTMLDivElement>(null)
+  const { show } = useDisplay()
 
   const items = (data?.items ?? [])
     .filter((p) => p.id !== product.id)
@@ -19,7 +21,7 @@ export function RelatedCarousel({ product }: { product: Product }) {
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: 'smooth' })
   }
 
-  if (!isLoading && items.length === 0) return null
+  if (!show('pdp.related', product) || (!isLoading && items.length === 0)) return null
 
   return (
     <section className="carousel" aria-label="You might also like">

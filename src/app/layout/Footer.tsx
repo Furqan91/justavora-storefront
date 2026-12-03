@@ -25,8 +25,8 @@ export function Footer() {
           <div>
             <form className="search-pill" onSubmit={subscribe}>
               <Icon name="mail" size={18} />
-              <input type="email" required placeholder="Your email address" aria-label="Email address" />
-              <button type="submit" className="btn btn-light btn-sm" style={{ width: 'auto', height: 40, borderRadius: 999 }}>Subscribe</button>
+              <input type="email" required placeholder="Your email" aria-label="Email address" />
+              <button type="submit" className="btn btn-light subscribe-btn">Subscribe</button>
             </form>
             {done && <p className="small" role="status" style={{ marginTop: 10, color: 'rgba(255,255,255,.8)' }}>Design preview: newsletter sign-up isn't connected yet.</p>}
           </div>

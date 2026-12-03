@@ -2,7 +2,7 @@ import { assetUrl } from '@/shared/lib/assetUrl'
 import type { Banner } from '../api/bannersApi'
 
 interface BannerPictureProps {
-  banner: Banner
+  banner: Pick<Banner, 'imageUrl' | 'mobileImageUrl'>
   className?: string
   alt?: string
   /** The first picture on a page should load straight away; the rest can wait. */

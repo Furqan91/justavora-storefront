@@ -8,6 +8,9 @@ export interface Banner {
   style: 'overlay' | 'image'
   title: string
   subtitle: string | null
+  eyebrow: string | null
+  secondButtonLabel: string | null
+  secondLinkUrl: string | null
   buttonLabel: string | null
   linkUrl: string | null
   imageUrl: string | null

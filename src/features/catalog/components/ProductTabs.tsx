@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
+import { useDisplay } from '@/features/display'
 import { Icon } from '@/shared/components/Icon'
-import { FLAT_SHIPPING, FREE_SHIPPING_THRESHOLD } from '@/shared/content/site'
+import { deliverySummary, useDeliveryInfo } from '@/shared/api/delivery'
 import type { Product } from '@/shared/types/api'
 import { PREVIEW, previewQuestions, previewRating, previewReviews } from '../productPreview'
 
@@ -19,19 +20,20 @@ const Stars = ({ n }: { n: number }) => (
 )
 
 /** Description / Additional info / Reviews / Questions, laid out as a side list of tabs and a content panel. */
-export function ProductTabs({ product, tab, onTab }: ProductTabsProps) {
+export function ProductTabs({ product, tab: requested, onTab }: ProductTabsProps) {
   const [asked, setAsked] = useState(false)
+  const { show } = useDisplay()
+  const rates = useDeliveryInfo().data
 
   const tabs: { id: TabId; label: string }[] = [
-    { id: 'description', label: 'Description' },
-    { id: 'info', label: 'Additional Info' },
-    ...(PREVIEW
-      ? ([
-          { id: 'reviews', label: `Reviews (${previewRating.count})` },
-          { id: 'questions', label: 'Questions' },
-        ] as { id: TabId; label: string }[])
-      : []),
+    ...(show('tab.description', product) ? [{ id: 'description' as TabId, label: 'Description' }] : []),
+    ...(show('tab.info', product) ? [{ id: 'info' as TabId, label: 'Additional Info' }] : []),
+    ...(PREVIEW && show('tab.reviews', product) ? [{ id: 'reviews' as TabId, label: `Reviews (${previewRating.count})` }] : []),
+    ...(PREVIEW && show('tab.questions', product) ? [{ id: 'questions' as TabId, label: 'Questions' }] : []),
   ]
+  // If the chosen tab is hidden, fall back to the first one that is shown.
+  const tab = tabs.some((t) => t.id === requested) ? requested : tabs[0]?.id
+  const showDelivery = show('tab.delivery', product)
 
   const availability = product.isSoldOut ? 'Sold out' : product.stockQuantity <= 5 ? `Only ${product.stockQuantity} left` : 'In stock'
 
@@ -39,6 +41,8 @@ export function ProductTabs({ product, tab, onTab }: ProductTabsProps) {
     e.preventDefault()
     setAsked(true)
   }
+
+  if (!tab) return null
 
   return (
     <section className="pdp-tabs" aria-label="Product information">
@@ -58,19 +62,19 @@ export function ProductTabs({ product, tab, onTab }: ProductTabsProps) {
             <ul className="bullets">
               <li>Collection: {product.category.name}</li>
               <li>Availability: {availability}</li>
-              <li>Free delivery on orders over ${FREE_SHIPPING_THRESHOLD} (otherwise ${FLAT_SHIPPING.toFixed(2)})</li>
-              <li>30-day easy returns</li>
+              {showDelivery && rates && <li>{deliverySummary(rates)}</li>}
+              {showDelivery && <li>30-day easy returns</li>}
             </ul>
           </div>
         )}
 
         {tab === 'info' && (
           <dl className="info-table">
-            <div><dt>SKU</dt><dd>JA-{product.id.slice(-6).toUpperCase()}</dd></div>
-            <div><dt>Collection</dt><dd>{product.category.name}</dd></div>
-            <div><dt>Availability</dt><dd>{availability}</dd></div>
-            <div><dt>Delivery</dt><dd>3–7 working days</dd></div>
-            <div><dt>Returns</dt><dd>Free within 30 days</dd></div>
+            {show('pdp.sku', product) && <div><dt>SKU</dt><dd>JA-{product.id.slice(-6).toUpperCase()}</dd></div>}
+            {show('pdp.category', product) && <div><dt>Collection</dt><dd>{product.category.name}</dd></div>}
+            {show('pdp.stock', product) && <div><dt>Availability</dt><dd>{availability}</dd></div>}
+            {showDelivery && <div><dt>Delivery</dt><dd>3–7 working days</dd></div>}
+            {showDelivery && <div><dt>Returns</dt><dd>Free within 30 days</dd></div>}
           </dl>
         )}
 

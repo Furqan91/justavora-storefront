@@ -11,6 +11,10 @@ export interface Category {
   name: string
   slug: string
   description: string | null
+  /** The picture shown on the category tile (set in the admin). */
+  imageUrl: string | null
+  /** Products visitors can see in this category (only filled in the category list). */
+  productCount?: number
 }
 
 export interface Product {
@@ -26,5 +30,7 @@ export interface Product {
   isActive: boolean
   isSoldOut: boolean
   isTopSelling: boolean
+  /** Display options the store owner hid for this product only. */
+  hiddenDetails?: string[]
   category: Category
 }

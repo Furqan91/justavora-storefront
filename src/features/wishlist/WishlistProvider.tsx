@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import type { Product } from '@/shared/types/api'
 import { WishlistContext, type WishlistContextValue } from './wishlistContext'
 
-const STORAGE_KEY = 'justavora.wishlist'
+const STORAGE_KEY = 'justavora.wishlist.pkr'
 
 const load = (): Product[] => {
   try {

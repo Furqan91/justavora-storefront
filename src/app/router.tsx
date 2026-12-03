@@ -13,6 +13,7 @@ import {
   PolicyPage,
 } from '@/features/content'
 import { HomePage } from '@/features/home'
+import { StorePageView } from '@/features/pages'
 import { RootLayout } from './RootLayout'
 
 export const router = createBrowserRouter([
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
       { path: 'journal', element: <JournalPage /> },
       { path: 'journal/:slug', element: <JournalPostPage /> },
       { path: 'policies/:slug', element: <PolicyPage /> },
+      { path: 'p/:slug', element: <StorePageView /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

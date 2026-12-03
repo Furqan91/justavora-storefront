@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Product } from '@/shared/types/api'
-import { FLAT_SHIPPING, FREE_SHIPPING_THRESHOLD } from '@/shared/content/site'
 import { CartContext, type CartContextValue, type CartItem } from './cartContext'
 
-const STORAGE_KEY = 'justavora.cart'
+// ".pkr": carts saved before the switch to rupees held dollar prices.
+const STORAGE_KEY = 'justavora.cart.pkr'
 
 const load = (): CartItem[] => {
   try {
@@ -65,13 +65,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CartContextValue>(() => {
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
-    const shipping = items.length === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING
     return {
       items,
       count: items.reduce((n, i) => n + i.quantity, 0),
       subtotal,
-      shipping,
-      total: subtotal + shipping,
       addItem,
       updateQuantity,
       removeItem,

@@ -4,10 +4,13 @@ import { CartLink } from '@/features/cart'
 import { useWishlist } from '@/features/wishlist'
 import { Icon } from '@/shared/components/Icon'
 import { Logo } from '@/shared/components/Logo'
+import { useMenuPages } from '@/features/pages'
 import { navLinks } from '@/shared/content/site'
 
 export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { count } = useWishlist()
+  const menuPages = useMenuPages().data ?? []
+  const links = [...navLinks, ...menuPages.map((p) => ({ label: p.title, to: `/p/${p.slug}` }))]
 
   return (
     <>
@@ -18,7 +21,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
           <div className="header-left">
             <button className="icon-btn menu-btn" onClick={onOpenMenu} aria-label="Open menu"><Icon name="menu" size={24} /></button>
             <nav className="main-nav" aria-label="Main">
-              {navLinks.map((l) => <NavLink key={l.to} to={l.to} end>{l.label}</NavLink>)}
+              {links.map((l) => <NavLink key={l.to} to={l.to} end>{l.label}</NavLink>)}
             </nav>
           </div>
           <Logo />

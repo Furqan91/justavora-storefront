@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { assetUrl } from '@/shared/lib/assetUrl'
 import { Link } from 'react-router'
 import { useCart } from '@/features/cart'
+import { useDisplay } from '@/features/display'
 import { useWishlist } from '@/features/wishlist'
 import { Icon } from '@/shared/components/Icon'
 import { formatPrice } from '@/shared/lib/format'
@@ -10,9 +11,10 @@ import type { Product } from '@/shared/types/api'
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart()
   const { has, toggle } = useWishlist()
+  const { show } = useDisplay()
   const [added, setAdded] = useState(false)
   const wished = has(product.id)
-  const lowStock = !product.isSoldOut && product.stockQuantity <= 5
+  const lowStock = show('card.stockBadge', product) && !product.isSoldOut && product.stockQuantity <= 5
 
   const quickAdd = () => {
     addItem(product)
@@ -25,13 +27,13 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="product-media">
         <Link to={`/products/${product.slug}`} className="media-link" aria-label={product.name}>
           {product.imageUrl && <img src={assetUrl(product.imageUrl)} alt="" loading="lazy" />}
-          {product.imageUrls?.[1] && <img className="hover-img" src={assetUrl(product.imageUrls[1])} alt="" loading="lazy" />}
+          {show('card.hoverImage', product) && product.imageUrls?.[1] && <img className="hover-img" src={assetUrl(product.imageUrls[1])} alt="" loading="lazy" />}
         </Link>
         <div className="badges">
           {product.isSoldOut && <span className="badge badge-dark">Sold out</span>}
           {lowStock && <span className="badge badge-accent">Only {product.stockQuantity} left</span>}
         </div>
-        <button
+        {show('card.wishlist', product) && <button
           type="button"
           className={wished ? 'wish on' : 'wish'}
           aria-pressed={wished}
@@ -39,15 +41,15 @@ export function ProductCard({ product }: { product: Product }) {
           onClick={() => toggle(product)}
         >
           <Icon name="heart" size={19} filled={wished} />
-        </button>
-        {!product.isSoldOut && (
+        </button>}
+        {show('card.quickAdd', product) && !product.isSoldOut && (
           <button type="button" className="btn btn-light btn-sm quick-add" onClick={quickAdd}>
             {added ? <><Icon name="check" size={16} /> Added</> : <><Icon name="plus" size={16} /> Add to cart</>}
           </button>
         )}
       </div>
       <div className="product-info">
-        <span className="cat">{product.category.name}</span>
+        {show('card.category', product) && <span className="cat">{product.category.name}</span>}
         <Link to={`/products/${product.slug}`} className="name">{product.name}</Link>
         <span className="price">{formatPrice(product.price)}</span>
       </div>

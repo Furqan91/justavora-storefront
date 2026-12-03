@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useCategories } from '@/features/catalog'
 import { Icon } from '@/shared/components/Icon'
 import { Logo } from '@/shared/components/Logo'
+import { useMenuPages } from '@/features/pages'
 import { navLinks } from '@/shared/content/site'
 
 interface MobileMenuProps {
@@ -12,6 +13,8 @@ interface MobileMenuProps {
 
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
   const categories = useCategories()
+  const menuPages = useMenuPages().data ?? []
+  const links = [...navLinks, ...menuPages.map((p) => ({ label: p.title, to: `/p/${p.slug}` }))]
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
           <button ref={closeRef} className="icon-btn" onClick={onClose} aria-label="Close menu"><Icon name="close" size={22} /></button>
         </div>
         <nav className="drawer-body" aria-label="Mobile">
-          {navLinks.map((l) => (
+          {links.map((l) => (
             <Link key={l.to} to={l.to} onClick={onClose}>{l.label} <Icon name="chevronRight" size={18} /></Link>
           ))}
           <h4>Categories</h4>

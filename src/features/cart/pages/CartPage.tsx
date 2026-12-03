@@ -3,14 +3,15 @@ import { assetUrl } from '@/shared/lib/assetUrl'
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs'
 import { Icon } from '@/shared/components/Icon'
 import { QuantityInput } from '@/shared/components/QuantityInput'
-import { FREE_SHIPPING_THRESHOLD } from '@/shared/content/site'
+import { useDeliveryInfo } from '@/shared/api/delivery'
 import { formatPrice } from '@/shared/lib/format'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { useCart } from '../useCart'
 
 export function CartPage() {
   useDocumentTitle('Your cart')
-  const { items, subtotal, shipping, total, updateQuantity, removeItem } = useCart()
+  const { items, subtotal, updateQuantity, removeItem } = useCart()
+  const rates = useDeliveryInfo().data
 
   if (items.length === 0) {
     return (
@@ -25,8 +26,10 @@ export function CartPage() {
     )
   }
 
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
-  const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)
+  const freeOver = rates?.freeOver ?? null
+  const remaining = freeOver === null ? 0 : Math.max(0, freeOver - subtotal)
+  const progress = freeOver === null ? 0 : Math.min(100, (subtotal / freeOver) * 100)
+  const isFree = freeOver !== null && remaining === 0
 
   return (
     <div className="container">
@@ -68,19 +71,19 @@ export function CartPage() {
 
         <aside className="panel summary" aria-label="Order summary">
           <h2 className="h3">Order summary</h2>
-          <div className="free-ship">
+          {freeOver !== null && <div className="free-ship">
             {remaining > 0 ? (
               <span>Add <strong>{formatPrice(remaining)}</strong> more for free delivery</span>
             ) : (
               <span><strong>You've unlocked free delivery</strong></span>
             )}
             <div className="progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
-          </div>
+          </div>}
           <hr className="divider" style={{ margin: 0 }} />
           <div className="summary-row"><span>Subtotal</span><span className="price">{formatPrice(subtotal)}</span></div>
-          <div className="summary-row"><span>Shipping</span><span className="price">{shipping === 0 ? 'Free' : formatPrice(shipping)}</span></div>
+          <div className="summary-row"><span>Delivery</span><span className="price">{isFree ? 'Free' : rates ? `From ${formatPrice(Math.min(rates.karachiCharge, rates.otherCharge))}` : 'At checkout'}</span></div>
           <hr className="divider" style={{ margin: 0 }} />
-          <div className="summary-row summary-total"><span>Total</span><span>{formatPrice(total)}</span></div>
+          <div className="summary-row summary-total"><span>{isFree ? 'Total' : 'Total before delivery'}</span><span>{formatPrice(subtotal)}</span></div>
           <Link to="/checkout" className="btn btn-primary btn-block">Checkout <Icon name="arrowRight" size={18} /></Link>
           <Link to="/shop" className="btn btn-soft btn-block">Continue shopping</Link>
           <p className="small muted row" style={{ justifyContent: 'center' }}><Icon name="lock" size={14} /> Secure checkout</p>

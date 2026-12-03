@@ -1,7 +1,8 @@
+import { formatPrice } from '@/shared/lib/format'
 import type { IconName } from '@/shared/components/Icon'
 
-export const FREE_SHIPPING_THRESHOLD = 50
-export const FLAT_SHIPPING = 4.99
+// Used in fixed texts only. The real charges are set in the admin under Delivery: keep this in step if you change "free from".
+export const FREE_SHIPPING_THRESHOLD = 10000
 
 export const navLinks = [
   { label: 'Home', to: '/' },
@@ -11,7 +12,7 @@ export const navLinks = [
 ]
 
 export const trustItems: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'truck', title: 'Free delivery', text: `On orders over $${FREE_SHIPPING_THRESHOLD}` },
+  { icon: 'truck', title: 'Free delivery', text: `On orders over ${formatPrice(FREE_SHIPPING_THRESHOLD)}` },
   { icon: 'refresh', title: 'Easy returns', text: '30 days, no questions' },
   { icon: 'shield', title: 'Secure checkout', text: 'Your details stay private' },
   { icon: 'headset', title: 'Friendly support', text: 'Real people, 7 days a week' },
@@ -95,7 +96,7 @@ export const faqGroups = [
     title: 'Orders & delivery',
     items: [
       { q: 'How long does delivery take?', a: 'Most orders are dispatched within 48 hours and arrive in 3 to 7 working days depending on your location. You will get a tracking link as soon as it ships.' },
-      { q: 'How much does shipping cost?', a: `Shipping is a flat $${FLAT_SHIPPING.toFixed(2)}, and free on orders over $${FREE_SHIPPING_THRESHOLD}.` },
+      { q: 'How much does shipping cost?', a: `The delivery charge depends on your city and is shown at checkout. Delivery is free on orders over ${formatPrice(FREE_SHIPPING_THRESHOLD)}.` },
       { q: 'Can I change or cancel my order?', a: 'Yes, as long as it has not been dispatched. Contact us as soon as possible with your order number and we will update it.' },
     ],
   },
@@ -138,7 +139,7 @@ export const policies: Policy[] = [
     slug: 'shipping', title: 'Shipping policy', updated: 'December 1, 2026',
     sections: [
       { heading: 'Processing time', body: ['Orders are processed and dispatched within 48 hours, Monday to Saturday. Orders placed on Sundays or public holidays ship the next working day.'] },
-      { heading: 'Delivery times and cost', body: [`Standard delivery takes 3 to 7 working days. Shipping is a flat $${FLAT_SHIPPING.toFixed(2)}, and free on orders over $${FREE_SHIPPING_THRESHOLD}.`] },
+      { heading: 'Delivery times and cost', body: [`Standard delivery takes 3 to 7 working days. The delivery charge depends on your city and is shown at checkout. Delivery is free on orders over ${formatPrice(FREE_SHIPPING_THRESHOLD)}.`] },
       { heading: 'Tracking', body: ['We email a tracking link when your order ships. If it has not moved in 5 days, contact us and we will chase the courier.'] },
     ],
   },

@@ -194,3 +194,24 @@
 .product-media .hover-img { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s var(--ease); }
 .product-card:hover .hover-img, .product-card:focus-within .hover-img { opacity: 1; }
 @media (hover: none) { .product-media .hover-img { display: none; } }
+.notice-danger { background: #fbe9e7; color: #b3261e; }
+
+/* paying into a mobile wallet */
+.wallet-box { display: grid; gap: 0.8rem; padding: 1rem 1.1rem; border: 1px solid #cfe3d6; border-radius: 16px; background: #f1f8f3; }
+.wallet-box ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; list-style: decimal; }
+.wallet-number { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.75rem 1rem; border-radius: 12px; background: #fff; }
+.wallet-number strong { display: block; font-size: 1.3rem; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.wallet-number > span { min-width: 0; }
+.wallet-number strong { overflow-wrap: anywhere; }
+.wallet-detail { display: block; }
+
+/* discounts at checkout */
+.offer-box { display: grid; gap: 0.6rem; }
+.offer-input { display: flex; gap: 0.5rem; }
+.offer-input .input { flex: 1; min-width: 0; min-height: 44px; }
+.offer-input .btn { flex: none; }
+.offer-msg { color: #b3261e; font-size: 0.85rem; }
+.offer-line { color: #1A722F; font-size: 0.92rem; gap: 0.75rem; }
+.offer-line span:first-child { display: inline-flex; gap: 0.35rem; align-items: flex-start; }
+.offer-line svg { flex: none; margin-top: 3px; }
+.offer-tag { display: inline-block; margin-top: 4px; padding: 0.15rem 0.6rem; border-radius: 99px; background: #fff4c9; color: #5c4600; font-style: normal; font-weight: 600; font-size: 0.75rem; justify-self: start; }

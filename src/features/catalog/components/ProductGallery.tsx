@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { useDisplay } from '@/features/display'
 import { assetUrl } from '@/shared/lib/assetUrl'
 import type { Product } from '@/shared/types/api'
 import { PREVIEW, previewDiscountPercent, previewViews } from '../productPreview'
@@ -23,6 +24,7 @@ function viewsFor(product: Product): View[] {
 /** A square main picture with a row of thumbnails underneath. */
 export function ProductGallery({ product }: { product: Product }) {
   const views = viewsFor(product)
+  const { show } = useDisplay()
   const [active, setActive] = useState(0)
   const view = views[active]
   const zoom = (v: View): CSSProperties => ({ transform: `scale(${v.scale})`, transformOrigin: v.origin })
@@ -33,11 +35,11 @@ export function ProductGallery({ product }: { product: Product }) {
         {view && <img src={assetUrl(view.src)} alt={`${product.name}, ${view.label.toLowerCase()}`} style={zoom(view)} />}
         <div className="badges">
           {product.isSoldOut && <span className="badge badge-dark">Sold out</span>}
-          {PREVIEW && !product.isSoldOut && <span className="badge badge-sale">-{previewDiscountPercent}%</span>}
+          {PREVIEW && show('pdp.salePrice', product) && !product.isSoldOut && <span className="badge badge-sale">-{previewDiscountPercent}%</span>}
         </div>
       </div>
 
-      {views.length > 1 && (
+      {views.length > 1 && show('pdp.thumbnails', product) && (
         <div className="pdp-thumbs" role="group" aria-label="Product pictures">
           {views.map((v, i) => (
             <button key={`${v.src}-${i}`} type="button" className="pdp-thumb" aria-pressed={i === active} aria-label={v.label} onClick={() => setActive(i)}>

@@ -101,7 +101,7 @@ export function ProductListPage({ topSelling = false }: { topSelling?: boolean }
               update({ min: String(data.get('min') ?? '') || undefined, max: String(data.get('max') ?? '') || undefined })
             }}
           >
-            <h4>Price</h4>
+            <h4>Price (Rs)</h4>
             <div className="price-range">
               <input className="input" name="min" type="number" min={0} inputMode="decimal" placeholder="Min" defaultValue={min} aria-label="Minimum price" />
               <span className="muted">–</span>
@@ -119,7 +119,7 @@ export function ProductListPage({ topSelling = false }: { topSelling?: boolean }
             <div className="active-filters">
               {categoryName && <button className="pill" onClick={() => update({ category: undefined })}>{categoryName} <Icon name="close" size={14} /></button>}
               {search && <button className="pill" onClick={() => update({ search: undefined })}>“{search}” <Icon name="close" size={14} /></button>}
-              {(min || max) && <button className="pill" onClick={() => update({ min: undefined, max: undefined })}>${min || '0'} – {max ? `$${max}` : 'any'} <Icon name="close" size={14} /></button>}
+              {(min || max) && <button className="pill" onClick={() => update({ min: undefined, max: undefined })}>Rs {min || '0'} – {max ? `Rs ${max}` : 'any'} <Icon name="close" size={14} /></button>}
             </div>
           )}
 
