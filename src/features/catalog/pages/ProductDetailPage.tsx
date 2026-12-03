@@ -13,6 +13,7 @@ import { ProductBuyBox } from '../components/ProductBuyBox'
 import { ProductGallery } from '../components/ProductGallery'
 import { ProductTabs, type TabId } from '../components/ProductTabs'
 import { RelatedCarousel } from '../components/RelatedCarousel'
+import { useProductChoice } from '../useProductChoice'
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams()
@@ -44,6 +45,7 @@ function ProductView({ product }: { product: Product }) {
   useDocumentTitle(product.name)
   const { addItem } = useCart()
   const { show } = useDisplay()
+  const choice = useProductChoice(product)
   const [tab, setTab] = useState<TabId>('description')
   const [added, setAdded] = useState(false)
   const tabsRef = useRef<HTMLDivElement>(null)
@@ -54,7 +56,12 @@ function ProductView({ product }: { product: Product }) {
   }
 
   const quickAdd = () => {
-    addItem(product)
+    if (!choice.check()) {
+      // Take the shopper to the choices they still have to make.
+      document.querySelector('.pdp-info .opt-group')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    addItem(product, 1, choice.options)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1800)
   }
@@ -63,7 +70,7 @@ function ProductView({ product }: { product: Product }) {
     <>
       <div className="pdp pdp-top">
         <ProductGallery product={product} />
-        <ProductBuyBox product={product} onAsk={askQuestion} />
+        <ProductBuyBox product={product} choice={choice} onAsk={askQuestion} />
       </div>
 
       <div ref={tabsRef} style={{ scrollMarginTop: 'calc(var(--header-h) + 16px)' }}>

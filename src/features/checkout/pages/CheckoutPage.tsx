@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { assetUrl } from '@/shared/lib/assetUrl'
 import { Link, useNavigate } from 'react-router'
-import { useCart } from '@/features/cart'
+import { lineKey, useCart } from '@/features/cart'
+import { optionText } from '@/shared/lib/options'
 import { deliveryCost, useDeliveryInfo } from '@/shared/api/delivery'
 import { Breadcrumbs } from '@/shared/components/Breadcrumbs'
 import { Icon } from '@/shared/components/Icon'
@@ -79,7 +80,7 @@ export function CheckoutPage() {
         deliveryMethod: 'standard',
         paymentMethod: chosen ? chosen.id : 'cod',
         paymentReference: chosen ? text('reference') : undefined,
-        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, color: i.color, size: i.size })),
         // A code that was refused is not sent, so the order can still be placed without it.
         discountCode: code && !quote.data?.codeMessage ? code : undefined,
         expectedTotal: quote.data?.total,
@@ -166,12 +167,12 @@ export function CheckoutPage() {
           <h2 className="h3">Order summary</h2>
           <ul style={{ display: 'grid', gap: '1rem' }}>
             {items.map((i) => (
-              <li key={i.productId} className="mini-item">
+              <li key={lineKey(i)} className="mini-item">
                 <div className="thumb">
                   {i.imageUrl && <img src={assetUrl(i.imageUrl)} alt="" />}
                   <b aria-label={`Quantity ${i.quantity}`}>{i.quantity}</b>
                 </div>
-                <span>{i.name}</span>
+                <span>{i.name}{(i.color || i.size) && <small className="muted mini-options">{optionText(i)}</small>}</span>
                 <span className="price">{formatPrice(i.price * i.quantity)}</span>
               </li>
             ))}

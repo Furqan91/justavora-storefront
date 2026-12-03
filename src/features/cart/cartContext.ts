@@ -3,6 +3,8 @@ import type { Product } from '@/shared/types/api'
 
 export interface CartItem {
   productId: string
+  color?: string
+  size?: string
   slug: string
   name: string
   price: number
@@ -12,13 +14,21 @@ export interface CartItem {
   stock?: number
 }
 
+export interface CartOptions {
+  color?: string
+  size?: string
+}
+
+/** Tells cart lines apart: the same product in another colour or size is a separate line. */
+export const lineKey = (i: { productId: string; color?: string; size?: string }) => `${i.productId}|${i.color ?? ''}|${i.size ?? ''}`
+
 export interface CartContextValue {
   items: CartItem[]
   count: number
   subtotal: number
-  addItem: (product: Product, quantity?: number) => void
-  updateQuantity: (productId: string, quantity: number) => void
-  removeItem: (productId: string) => void
+  addItem: (product: Product, quantity?: number, options?: CartOptions) => void
+  updateQuantity: (key: string, quantity: number) => void
+  removeItem: (key: string) => void
   clear: () => void
 }
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Product } from '@/shared/types/api'
-import { CartContext, type CartContextValue, type CartItem } from './cartContext'
+import { CartContext, lineKey, type CartContextValue, type CartItem, type CartOptions } from './cartContext'
 
 // ".pkr": carts saved before the switch to rupees held dollar prices.
 const STORAGE_KEY = 'justavora.cart.pkr'
@@ -30,35 +30,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items])
 
-  const addItem = useCallback((p: Product, quantity = 1) => {
+  const addItem = useCallback((p: Product, quantity = 1, options: CartOptions = {}) => {
     if (p.isSoldOut) return
     setItems((prev) => {
-      const existing = prev.find((i) => i.productId === p.id)
+      const key = lineKey({ productId: p.id, ...options })
+      const existing = prev.find((i) => lineKey(i) === key)
       if (existing) {
         const next = clampQty(existing.quantity + quantity, p.stockQuantity)
-        return prev.map((i) => (i.productId === p.id ? { ...i, quantity: next, stock: p.stockQuantity, price: p.price } : i))
+        return prev.map((i) => (lineKey(i) === key ? { ...i, quantity: next, stock: p.stockQuantity, price: p.price } : i))
       }
       const first = clampQty(quantity, p.stockQuantity)
       if (first <= 0) return prev
       return [
         ...prev,
-        { productId: p.id, slug: p.slug, name: p.name, price: p.price, imageUrl: p.imageUrl, quantity: first, stock: p.stockQuantity },
+        { productId: p.id, ...options, slug: p.slug, name: p.name, price: p.price, imageUrl: p.imageUrl, quantity: first, stock: p.stockQuantity },
       ]
     })
   }, [])
 
-  const updateQuantity = useCallback((productId: string, quantity: number) => {
+  const updateQuantity = useCallback((key: string, quantity: number) => {
     setItems((prev) =>
       prev.flatMap((i) => {
-        if (i.productId !== productId) return [i]
+        if (lineKey(i) !== key) return [i]
         const next = clampQty(quantity, i.stock)
         return next <= 0 ? [] : [{ ...i, quantity: next }]
       }),
     )
   }, [])
 
-  const removeItem = useCallback((productId: string) => {
-    setItems((prev) => prev.filter((i) => i.productId !== productId))
+  const removeItem = useCallback((key: string) => {
+    setItems((prev) => prev.filter((i) => lineKey(i) !== key))
   }, [])
 
   const clear = useCallback(() => setItems([]), [])

@@ -32,5 +32,18 @@ export interface Product {
   isTopSelling: boolean
   /** Display options the store owner hid for this product only. */
   hiddenDetails?: string[]
+  colors?: ColorOption[]
+  sizes?: SizeOption[]
   category: Category
+}
+
+export interface ColorOption {
+  name: string
+  hex: string
+}
+
+export interface SizeOption {
+  name: string
+  /** A measurement shown in the size guide. */
+  details: string
 }

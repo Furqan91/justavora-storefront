@@ -29,7 +29,7 @@ export interface PlacedOrder {
   total: number
   discountTotal: number
   discounts: AppliedDiscount[]
-  items: { productId: string | null; name: string; quantity: number; unitPrice: number; lineTotal: number; imageUrl: string | null }[]
+  items: { productId: string | null; name: string; quantity: number; unitPrice: number; lineTotal: number; imageUrl: string | null; color: string | null; size: string | null }[]
 }
 
 export interface CreateOrderBody {
@@ -47,7 +47,7 @@ export interface CreateOrderBody {
   discountCode?: string
   /** The total the customer saw. The order is refused if the server now works out something else. */
   expectedTotal?: number
-  items: { productId: string; quantity: number }[]
+  items: { productId: string; quantity: number; color?: string; size?: string }[]
 }
 
 export interface AppliedDiscount {

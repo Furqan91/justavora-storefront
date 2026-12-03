@@ -2,6 +2,7 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { assetUrl } from '@/shared/lib/assetUrl'
 import { Icon } from '@/shared/components/Icon'
 import { formatPrice } from '@/shared/lib/format'
+import { optionText } from '@/shared/lib/options'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import type { PlacedOrder } from '../types'
 
@@ -23,9 +24,9 @@ export function OrderConfirmationPage() {
         <h2 className="h3">Order details</h2>
         <ul style={{ display: 'grid', gap: '1rem' }}>
           {order.items.map((i) => (
-            <li key={`${i.productId}-${i.name}`} className="mini-item">
+            <li key={`${i.productId}-${i.color}-${i.size}`} className="mini-item">
               <div className="thumb">{i.imageUrl && <img src={assetUrl(i.imageUrl)} alt="" />}<b>{i.quantity}</b></div>
-              <span>{i.name}</span>
+              <span>{i.name}{(i.color || i.size) && <small className="muted mini-options">{optionText(i)}</small>}</span>
               <span className="price">{formatPrice(i.lineTotal)}</span>
             </li>
           ))}

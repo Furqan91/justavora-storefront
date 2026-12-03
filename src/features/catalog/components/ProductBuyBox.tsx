@@ -8,12 +8,11 @@ import { Icon } from '@/shared/components/Icon'
 import { QuantityInput } from '@/shared/components/QuantityInput'
 import { formatPrice } from '@/shared/lib/format'
 import type { Product } from '@/shared/types/api'
+import type { ProductChoice } from '../useProductChoice'
 import {
   PREVIEW,
-  previewColors,
   previewDiscountPercent,
   previewRating,
-  previewSizes,
   previewTags,
   previewViewers,
 } from '../productPreview'
@@ -24,14 +23,13 @@ const shortText = (text: string | null) => {
 }
 
 /** The right-hand column: title, price, options, quantity, Add to cart and details. */
-export function ProductBuyBox({ product, onAsk }: { product: Product; onAsk: () => void }) {
+export function ProductBuyBox({ product, choice, onAsk }: { product: Product; choice: ProductChoice; onAsk: () => void }) {
   const { addItem } = useCart()
   const { has, toggle } = useWishlist()
   const { show } = useDisplay()
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
-  const [color, setColor] = useState<string | null>(null)
-  const [size, setSize] = useState<string | null>(null)
+  const { colors, sizes, color, size, setColor, setSize } = choice
   const [copied, setCopied] = useState(false)
   const guide = useRef<HTMLDialogElement>(null)
   const wished = has(product.id)
@@ -39,13 +37,12 @@ export function ProductBuyBox({ product, onAsk }: { product: Product; onAsk: () 
     rating: PREVIEW && show('pdp.rating', product),
     salePrice: PREVIEW && show('pdp.salePrice', product),
     viewers: PREVIEW && show('pdp.viewers', product),
-    colors: PREVIEW && show('pdp.colors', product),
-    sizes: PREVIEW && show('pdp.sizes', product),
-    sizeGuide: PREVIEW && show('pdp.sizeGuide', product),
     ask: PREVIEW && show('pdp.askQuestion', product) && show('tab.questions', product),
     tags: PREVIEW && show('pdp.tags', product),
   }
-  const anySample = sample.rating || sample.salePrice || sample.viewers || sample.colors || sample.sizes || sample.tags
+  const anySample = sample.rating || sample.salePrice || sample.viewers || sample.tags
+  const measured = sizes.filter((s) => s.details)
+  const sizeGuide = show('pdp.sizeGuide', product) && measured.length > 0
   const showStock = show('pdp.stock', product)
   const showWishlist = show('pdp.wishlist', product)
   const showShare = show('pdp.share', product)
@@ -60,7 +57,8 @@ export function ProductBuyBox({ product, onAsk }: { product: Product; onAsk: () 
       : { text: `${product.stockQuantity} in stock`, cls: '' }
 
   const add = () => {
-    addItem(product, qty)
+    if (!choice.check()) return
+    addItem(product, qty, choice.options)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1800)
   }
@@ -111,32 +109,32 @@ export function ProductBuyBox({ product, onAsk }: { product: Product; onAsk: () 
         <p className="viewers"><Icon name="eye" size={18} /> <strong>{previewViewers(product.id)}</strong> people are looking at this product</p>
       )}
 
-      {(sample.colors || sample.sizes) && (
-        <>
-          {sample.colors && <div className="opt-group">
-            <div className="opt-head"><span className="label">Colour</span>{color && <span className="muted small">{color}</span>}</div>
-            <div className="swatches" role="group" aria-label="Colour">
-              {previewColors.map((c) => (
-                <button key={c.name} type="button" className="swatch" style={{ background: c.hex }} aria-pressed={color === c.name} aria-label={c.name} title={c.name} onClick={() => setColor(c.name)} />
-              ))}
-            </div>
-            {color && <button type="button" className="clear-link" onClick={() => setColor(null)}><Icon name="close" size={12} /> Clear</button>}
-          </div>}
-
-          {sample.sizes && <div className="opt-group">
-            <div className="opt-head"><span className="label">Size</span>{size && <span className="muted small">{size}</span>}</div>
-            <div className="size-chips" role="group" aria-label="Size">
-              {previewSizes.map((s) => (
-                <button key={s} type="button" className="size-chip" aria-pressed={size === s} onClick={() => setSize(s)}>{s}</button>
-              ))}
-            </div>
-            {size && <button type="button" className="clear-link" onClick={() => setSize(null)}><Icon name="close" size={12} /> Clear</button>}
-          </div>}
-        </>
+      {colors.length > 0 && (
+        <div className="opt-group" id="opt-colour">
+          <div className="opt-head"><span className="label">Colour</span>{color && <span className="muted small">{color}</span>}</div>
+          <div className="swatches" role="group" aria-label="Colour">
+            {colors.map((c) => (
+              <button key={c.name} type="button" className="swatch" style={{ background: c.hex }} aria-pressed={color === c.name} aria-label={c.name} title={c.name} onClick={() => setColor(c.name)} />
+            ))}
+          </div>
+        </div>
       )}
 
-      {(sample.sizeGuide || showStock) && <div className="stock-row">
-        {sample.sizeGuide && <button type="button" className="text-btn" onClick={() => guide.current?.showModal()}><Icon name="ruler" size={16} /> Size guide</button>}
+      {sizes.length > 0 && (
+        <div className="opt-group">
+          <div className="opt-head"><span className="label">Size</span>{size && <span className="muted small">{size}</span>}</div>
+          <div className="size-chips" role="group" aria-label="Size">
+            {sizes.map((s) => (
+              <button key={s.name} type="button" className="size-chip" aria-pressed={size === s.name} onClick={() => setSize(s.name)}>{s.name}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {choice.message && <p className="offer-msg" role="alert">{choice.message}</p>}
+
+      {(sizeGuide || showStock) && <div className="stock-row">
+        {sizeGuide && <button type="button" className="text-btn" onClick={() => guide.current?.showModal()}><Icon name="ruler" size={16} /> Size guide</button>}
         {showStock && <span className={stock.cls ? `stock ${stock.cls}` : 'stock'}>{stock.text}</span>}
       </div>}
 
@@ -164,24 +162,21 @@ export function ProductBuyBox({ product, onAsk }: { product: Product; onAsk: () 
       {anySample && (
         <p className="notice">
           <Icon name="info" size={18} />
-          <span>Design preview: ratings, sale price, colours, sizes and tags are sample content. Choosing them does not change your order yet.</span>
+          <span>Design preview: ratings, sale price and tags are sample content.</span>
         </p>
       )}
 
-      {sample.sizeGuide && (
+      {sizeGuide && (
         <dialog ref={guide} className="dialog" aria-labelledby="size-guide-title" onClick={(e) => e.target === e.currentTarget && guide.current?.close()}>
           <div className="dialog-body">
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h2 className="h3" id="size-guide-title">Size guide</h2>
               <button type="button" className="icon-btn" aria-label="Close size guide" onClick={() => guide.current?.close()}><Icon name="close" size={20} /></button>
             </div>
-            <p className="muted small">Sample sizes. Choose the size that fits your space best.</p>
             <table className="size-table">
-              <thead><tr><th>Size</th><th>Width</th><th>Height</th></tr></thead>
+              <thead><tr><th>Size</th><th>Measurement</th></tr></thead>
               <tbody>
-                <tr><td>Small</td><td>20 cm</td><td>15 cm</td></tr>
-                <tr><td>Medium</td><td>28 cm</td><td>22 cm</td></tr>
-                <tr><td>Large</td><td>36 cm</td><td>30 cm</td></tr>
+                {measured.map((s) => <tr key={s.name}><td>{s.name}</td><td>{s.details}</td></tr>)}
               </tbody>
             </table>
           </div>

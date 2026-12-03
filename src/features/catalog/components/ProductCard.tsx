@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useCart } from '@/features/cart'
 import { useDisplay } from '@/features/display'
 import { useWishlist } from '@/features/wishlist'
+import { useProductOptions } from '../useProductChoice'
 import { Icon } from '@/shared/components/Icon'
 import { formatPrice } from '@/shared/lib/format'
 import type { Product } from '@/shared/types/api'
@@ -12,6 +13,9 @@ export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart()
   const { has, toggle } = useWishlist()
   const { show } = useDisplay()
+  const options = useProductOptions()(product)
+  // With colours or sizes the shopper has to choose first, on the product page.
+  const needsChoice = options.colors.length > 0 || options.sizes.length > 0
   const [added, setAdded] = useState(false)
   const wished = has(product.id)
   const lowStock = show('card.stockBadge', product) && !product.isSoldOut && product.stockQuantity <= 5
@@ -42,7 +46,10 @@ export function ProductCard({ product }: { product: Product }) {
         >
           <Icon name="heart" size={19} filled={wished} />
         </button>}
-        {show('card.quickAdd', product) && !product.isSoldOut && (
+        {show('card.quickAdd', product) && !product.isSoldOut && needsChoice && (
+          <Link to={`/products/${product.slug}`} className="btn btn-light btn-sm quick-add">Choose options</Link>
+        )}
+        {show('card.quickAdd', product) && !product.isSoldOut && !needsChoice && (
           <button type="button" className="btn btn-light btn-sm quick-add" onClick={quickAdd}>
             {added ? <><Icon name="check" size={16} /> Added</> : <><Icon name="plus" size={16} /> Add to cart</>}
           </button>

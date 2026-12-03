@@ -6,6 +6,8 @@ import { QuantityInput } from '@/shared/components/QuantityInput'
 import { useDeliveryInfo } from '@/shared/api/delivery'
 import { formatPrice } from '@/shared/lib/format'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
+import { optionText } from '@/shared/lib/options'
+import { lineKey } from '../cartContext'
 import { useCart } from '../useCart'
 
 export function CartPage() {
@@ -41,19 +43,20 @@ export function CartPage() {
       <div className="cart-layout">
         <ul className="cart-list">
           {items.map((item) => (
-            <li key={item.productId} className="cart-row">
+            <li key={lineKey(item)} className="cart-row">
               <Link to={`/products/${item.slug}`} className="thumb">
                 {item.imageUrl && <img src={assetUrl(item.imageUrl)} alt="" />}
               </Link>
               <div className="meta">
                 <Link to={`/products/${item.slug}`}>{item.name}</Link>
+                {(item.color || item.size) && <span className="small">{optionText(item)}</span>}
                 <span className="muted small">{formatPrice(item.price)} each</span>
                 <QuantityInput
                   small
                   value={item.quantity}
                   max={item.stock ?? 99}
                   label={`Quantity of ${item.name}`}
-                  onChange={(q) => updateQuantity(item.productId, q)}
+                  onChange={(q) => updateQuantity(lineKey(item), q)}
                 />
                 {item.stock !== undefined && item.quantity >= item.stock && (
                   <span className="small muted">Maximum available</span>
@@ -61,7 +64,7 @@ export function CartPage() {
               </div>
               <div className="line-total">
                 <span className="price">{formatPrice(item.price * item.quantity)}</span>
-                <button className="remove-btn" onClick={() => removeItem(item.productId)}>
+                <button className="remove-btn" onClick={() => removeItem(lineKey(item))}>
                   <Icon name="trash" size={15} /> Remove
                 </button>
               </div>

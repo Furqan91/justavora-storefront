@@ -1,6 +1,6 @@
 // SAMPLE CONTENT for the product page design.
 //
-// Your database does not store product colours, sizes, sale prices, reviews, tags or extra photos yet.
+// Your database does not store sale prices, reviews, tags or extra photos yet.
 // While PREVIEW is true the product page shows the sample content below so you can see the full design.
 // Set PREVIEW to false to hide every sample element (only real product data is then shown).
 // When a feature is built for real, replace its sample here with real data.
@@ -10,15 +10,6 @@ export const previewRating = { score: 4.8, count: 23 }
 
 /** Sample "was" price: the real price is shown as the sale price with this much taken off. */
 export const previewDiscountPercent = 20
-
-export const previewColors = [
-  { name: 'Sage', hex: '#8fb9a8' },
-  { name: 'Sand', hex: '#d9b27a' },
-  { name: 'Rose', hex: '#e29aa6' },
-  { name: 'Charcoal', hex: '#2b2b31' },
-]
-
-export const previewSizes = ['Small', 'Medium', 'Large']
 
 export const previewTags = ['Everyday', 'Home', 'Bestseller']
 
