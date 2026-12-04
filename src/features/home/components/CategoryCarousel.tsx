@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '@/shared/components/Icon'
-import { assetUrl } from '@/shared/lib/assetUrl'
+import { Media } from '@/shared/components/Media'
 import type { Category } from '@/shared/types/api'
 
 /**
@@ -41,7 +41,7 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
           <li key={c.id}>
             <Link to={`/shop?category=${c.slug}`} className="cat-card">
               <span className={`cat-photo tone-${i % 6}`}>
-                {c.imageUrl && <img src={assetUrl(c.imageUrl)} alt="" loading="lazy" />}
+                {c.imageUrl && <Media src={c.imageUrl} />}
                 <span className="cat-go" aria-hidden="true"><Icon name="arrowUpRight" size={18} /></span>
               </span>
               <span className="cat-name">{c.name}</span>

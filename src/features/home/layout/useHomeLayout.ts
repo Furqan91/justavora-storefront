@@ -1,13 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { http } from '@/shared/api/httpClient'
+import { ADMIN_ORIGIN, isPreview } from '@/shared/lib/preview'
 import type { HomeLayout } from './types'
-
-/** Where the admin runs. Only messages from this address are accepted by the live preview. */
-const ADMIN_ORIGIN = new URL(import.meta.env.VITE_ADMIN_URL ?? 'http://localhost:5174').origin
-
-/** True when this page is shown inside the admin's home page editor. */
-const isPreview = () => window.parent !== window && new URLSearchParams(window.location.search).get('preview') === '1'
 
 /**
  * The home page's sections. Normally the published ones. Inside the admin editor, the editor sends its unsaved

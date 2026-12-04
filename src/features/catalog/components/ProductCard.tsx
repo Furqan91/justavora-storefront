@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { assetUrl } from '@/shared/lib/assetUrl'
+import { secondPicture } from '@/shared/lib/media'
 import { Link } from 'react-router'
 import { useCart } from '@/features/cart'
 import { useDisplay } from '@/features/display'
@@ -31,7 +32,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="product-media">
         <Link to={`/products/${product.slug}`} className="media-link" aria-label={product.name}>
           {product.imageUrl && <img src={assetUrl(product.imageUrl)} alt="" loading="lazy" />}
-          {show('card.hoverImage', product) && product.imageUrls?.[1] && <img className="hover-img" src={assetUrl(product.imageUrls[1])} alt="" loading="lazy" />}
+          {show('card.hoverImage', product) && secondPicture(product.imageUrls) && <img className="hover-img" src={assetUrl(secondPicture(product.imageUrls))} alt="" loading="lazy" />}
         </Link>
         <div className="badges">
           {product.isSoldOut && <span className="badge badge-dark">Sold out</span>}

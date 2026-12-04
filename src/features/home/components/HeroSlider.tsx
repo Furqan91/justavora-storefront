@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BannerLink, BannerPicture } from '@/features/banners'
 import { Icon } from '@/shared/components/Icon'
+import { isVideo } from '@/shared/lib/media'
 
 export interface Slide {
   /** overlay: text is drawn over the picture. image: the picture already holds its text; the whole slide is a link. */
@@ -18,6 +19,8 @@ export interface Slide {
 
 /** Seconds each slide stays before moving to the next one. */
 const AUTOPLAY_SECONDS = 6
+/** A video slide stays until the video has played once, but never longer than this. */
+const MAX_VIDEO_SECONDS = 30
 
 interface HeroSliderProps {
   slides: Slide[]
@@ -49,13 +52,16 @@ function HeroCarousel({ slides, still, showSlide }: { slides: Slide[]; still: bo
   const go = (delta: number) => setIndex((current + delta + slides.length) % slides.length)
   const many = slides.length > 1
   const autoplaying = many && !still && !userPaused && !hovering && !reduceMotion
+  const hasVideo = slides.some((s) => isVideo(s.image) || isVideo(s.mobileImage))
+  const [lengths, setLengths] = useState<Record<number, number>>({})
+  const seconds = Math.min(MAX_VIDEO_SECONDS, Math.max(AUTOPLAY_SECONDS, lengths[current] || 0))
 
   // Restarts whenever the slide changes, so using the arrows gives the new slide its full time.
   useEffect(() => {
     if (!autoplaying) return
-    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % slides.length), AUTOPLAY_SECONDS * 1000)
+    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % slides.length), seconds * 1000)
     return () => window.clearTimeout(timer)
-  }, [autoplaying, current, slides.length])
+  }, [autoplaying, current, seconds, slides.length])
 
   return (
     <section
@@ -83,7 +89,14 @@ function HeroCarousel({ slides, still, showSlide }: { slides: Slide[]; still: bo
             aria-hidden={!active}
           >
             {/* The first slide is the first thing visitors see: load it right away. The others can wait. */}
-            <BannerPicture banner={{ imageUrl: s.image, mobileImageUrl: s.mobileImage || null }} className="hero-img" alt={overlay ? '' : s.title} eager={i === 0} />
+            <BannerPicture
+              banner={{ imageUrl: s.image, mobileImageUrl: s.mobileImage || null }}
+              className="hero-img"
+              alt={overlay ? '' : s.title}
+              eager={i === 0}
+              playing={active && !userPaused}
+              onDuration={(length) => setLengths((all) => ({ ...all, [i]: length }))}
+            />
 
             {overlay ? (
               <>
@@ -111,16 +124,20 @@ function HeroCarousel({ slides, still, showSlide }: { slides: Slide[]; still: bo
         )
       })}
 
-      {many && (
+      {(many || hasVideo) && (
         <div className="hero-controls">
           {!reduceMotion && !still && (
             <button type="button" className="hero-pause" onClick={() => setUserPaused((p) => !p)} aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}>
               <Icon name={userPaused ? 'play' : 'pause'} size={14} />
             </button>
           )}
-          <span className="hero-count" aria-live="polite">{current + 1} / {slides.length}</span>
-          <button type="button" className="hero-arrow" onClick={() => go(-1)} aria-label="Previous slide"><Icon name="chevronLeft" size={20} /></button>
-          <button type="button" className="hero-arrow" onClick={() => go(1)} aria-label="Next slide"><Icon name="chevronRight" size={20} /></button>
+          {many && (
+            <>
+              <span className="hero-count" aria-live="polite">{current + 1} / {slides.length}</span>
+              <button type="button" className="hero-arrow" onClick={() => go(-1)} aria-label="Previous slide"><Icon name="chevronLeft" size={20} /></button>
+              <button type="button" className="hero-arrow" onClick={() => go(1)} aria-label="Next slide"><Icon name="chevronRight" size={20} /></button>
+            </>
+          )}
         </div>
       )}
     </section>

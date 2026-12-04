@@ -14,5 +14,6 @@ export function BannerLink({ to, children, ...rest }: BannerLinkProps) {
   if (/^https?:\/\//i.test(to)) {
     return <a href={to} target="_blank" rel="noopener noreferrer" {...rest}>{children}</a>
   }
+  if (/^(mailto|tel):/i.test(to)) return <a href={to} {...rest}>{children}</a>
   return <Link to={to} {...rest}>{children}</Link>
 }

@@ -2,9 +2,9 @@ import { Link } from 'react-router'
 import { BannerLink, BannerPicture } from '@/features/banners'
 import { ProductCard, useCategories, useProducts } from '@/features/catalog'
 import { Icon } from '@/shared/components/Icon'
+import { Media } from '@/shared/components/Media'
 import { QueryState } from '@/shared/components/QueryState'
 import { ProductGridSkeleton } from '@/shared/components/Skeletons'
-import { assetUrl } from '@/shared/lib/assetUrl'
 import { list, num, str } from '../layout/types'
 import { CategoryCarousel } from './CategoryCarousel'
 
@@ -83,9 +83,13 @@ export function ProductsSection({ id, settings }: Props) {
   )
 }
 
-/** The wide offer block: your picture if you add one, otherwise the dark design with product drawings. */
+/** The drawings the offer block starts with. */
+const OFFER_PICTURES = ['/products/dish-soap-500ml.svg', '/products/microfibre-cloths-6-pack.svg', '/products/multi-surface-cleaner-750ml.svg']
+
+/** The wide offer block: your background picture if you add one, otherwise a plain panel with up to three pictures beside the text. */
 export function PromoSection({ id, settings }: Props) {
   const image = str(settings, 'image')
+  const pictures = settings.art === undefined ? OFFER_PICTURES : list(settings, 'art').map((a) => str(a, 'image')).filter(Boolean).slice(0, 3)
   const copy = (
     <>
       {str(settings, 'eyebrow') && <p className="eyebrow">{str(settings, 'eyebrow')}</p>}
@@ -100,18 +104,18 @@ export function PromoSection({ id, settings }: Props) {
     <section className="section-tight container" aria-labelledby={`${id}-h`}>
       {image ? (
         <div className="promo-banner promo-promo">
-          <img className="promo-img" src={assetUrl(image)} alt="" loading="lazy" />
+          <Media className="promo-img" src={image} />
           <div className="promo-shade" aria-hidden="true" />
           <div className="promo-copy">{copy}</div>
         </div>
       ) : (
-        <div className="promo">
+        <div className={pictures.length ? 'promo' : 'promo no-art'}>
           <div className="stack stack-md" style={{ justifyItems: 'start' }}>{copy}</div>
-          <div className="promo-art" aria-hidden="true">
-            <img src="/products/dish-soap-500ml.svg" alt="" />
-            <img src="/products/microfibre-cloths-6-pack.svg" alt="" />
-            <img src="/products/multi-surface-cleaner-750ml.svg" alt="" />
-          </div>
+          {pictures.length > 0 && (
+            <div className={`promo-art count-${pictures.length}`} aria-hidden="true">
+              {pictures.map((src, i) => <Media key={`${src}-${i}`} src={src} />)}
+            </div>
+          )}
         </div>
       )}
     </section>

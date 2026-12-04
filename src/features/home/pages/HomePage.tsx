@@ -1,4 +1,5 @@
 import { QueryState } from '@/shared/components/QueryState'
+import { lookProps, SECTION_LOOK } from '@/shared/lib/look'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { HeroSlider, type Slide } from '../components/HeroSlider'
 import {
@@ -56,11 +57,16 @@ export function HomePage() {
 
   return (
     <QueryState isLoading={isLoading} error={error} loading={<div className="hero skeleton" aria-hidden="true" />}>
-      {layout?.sections.filter((s) => s.visible).map((s) => (
-        <div key={s.id} data-section={s.id} data-type={s.type} className={preview && focus?.id === s.id ? 'home-section selected' : 'home-section'}>
-          <Section section={s} preview={preview} item={preview && focus?.id === s.id ? focus.item : null} />
-        </div>
-      ))}
+      {layout?.sections.filter((s) => s.visible).map((s) => {
+        const selected = preview && focus?.id === s.id
+        // The colours and text sizes chosen for this section in the editor.
+        const look = lookProps(s.settings.look, 'sx', SECTION_LOOK)
+        return (
+          <div key={s.id} data-section={s.id} data-type={s.type} className={`home-section ${look.className}${selected ? ' selected' : ''}`} style={look.style}>
+            <Section section={s} preview={preview} item={selected ? focus.item : null} />
+          </div>
+        )
+      })}
     </QueryState>
   )
 }

@@ -5,7 +5,9 @@ import { ApiError } from '@/shared/api/httpClient'
 import { Icon } from '@/shared/components/Icon'
 import { QueryState } from '@/shared/components/QueryState'
 import { ProductGridSkeleton } from '@/shared/components/Skeletons'
+import { Media } from '@/shared/components/Media'
 import { assetUrl } from '@/shared/lib/assetUrl'
+import { secondPicture } from '@/shared/lib/media'
 import { formatPrice } from '@/shared/lib/format'
 import { useDocumentTitle } from '@/shared/lib/useDocumentTitle'
 import { useStorePage, type PageProduct } from '../api/pagesApi'
@@ -30,7 +32,7 @@ export function StorePageView() {
           <>
             <section className="container sp-hero-wrap" aria-labelledby="sp-h">
               <div className={data.imageUrl ? 'sp-hero has-img' : 'sp-hero'}>
-                {data.imageUrl && <img src={assetUrl(data.imageUrl)} alt="" />}
+                {data.imageUrl && <Media src={data.imageUrl} eager />}
                 <div className="sp-hero-text">
                   {data.eyebrow && <p className="eyebrow">{data.eyebrow}</p>}
                   <h1 id="sp-h">{data.heading}</h1>
@@ -50,7 +52,7 @@ export function StorePageView() {
                     <article key={p.productId} className="product-card sp-card">
                       <div className="product-media">
                         {p.imageUrl && <img src={assetUrl(p.imageUrl)} alt="" loading="lazy" />}
-                        {p.imageUrls[1] && <img className="hover-img" src={assetUrl(p.imageUrls[1])} alt="" loading="lazy" />}
+                        {secondPicture(p.imageUrls) && <img className="hover-img" src={assetUrl(secondPicture(p.imageUrls))} alt="" loading="lazy" />}
                         <div className="badges">
                           {p.discountPercent > 0 && <span className="badge badge-sale">−{Number(p.discountPercent)}%</span>}
                           {!p.isProductVisible && <span className="badge badge-dark">Coming soon</span>}
