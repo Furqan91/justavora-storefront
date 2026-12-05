@@ -2,9 +2,9 @@
 //
 // Your database does not store sale prices, reviews, tags or extra photos yet.
 // While PREVIEW is true the product page shows the sample content below so you can see the full design.
-// Set PREVIEW to false to hide every sample element (only real product data is then shown).
+// It is on only while developing: real shoppers must never see made-up reviews, ratings or old prices.
 // When a feature is built for real, replace its sample here with real data.
-export const PREVIEW = true
+export const PREVIEW: boolean = import.meta.env.DEV
 
 export const previewRating = { score: 4.8, count: 23 }
 
